@@ -5,9 +5,13 @@ import (
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/mail"
 )
 
 type User struct {
+	IsDemo          bool       `json:"is_demo" db:",default"`
+	Role            string     `json:"role" db:",default"`
+	Balance         int64      `json:"balance" db:",default"`
 	ID              int64      `json:"id"`
 	Name            string     `json:"name"`
 	Email           string     `json:"email"`
@@ -21,3 +25,5 @@ type User struct {
 func CurrentUser(ctx context.Context) *User {
 	return auth.User[User](ctx)
 }
+
+func (u User) MailAddress() mail.Address { return mail.Address{Name: u.Name, Email: u.Email} }
