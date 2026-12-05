@@ -313,3 +313,41 @@ func TestUnverifiedSocialAccountsAndInvalidUploadsCannotCreateContent(t *testing
 	client.AssertDatabaseCount("submissions", 0)
 	client.AssertDatabaseCount("claims", 0)
 }
+
+func TestPendingClaimsProtectCampaignFundsUntilReviewed(t *testing.T) {
+	client := tests.New(t)
+	brand := client.Create(factories.User.State(role("brand")))
+	creator := client.Create(factories.User.State(role("creator")))
+	admin := client.Create(factories.User.State(role("admin")))
+	c := client.Create(factories.Campaign.State(func(_ *factory.Faker, c *models.Campaign) { c.BrandID = brand.ID; c.Status = "paused" }))
+	e := client.Create(factories.Evidence.State(func(_ *factory.Faker, e *models.Evidence) { e.UserID = creator.ID }))
+	a := client.Create(factories.Account.State(func(_ *factory.Faker, a *models.SocialAccount) { a.UserID = creator.ID; a.EvidenceID = e.ID }))
+	s := client.Create(factories.Submission.State(func(_ *factory.Faker, s *models.Submission) {
+		s.UserID = creator.ID
+		s.CampaignID = c.ID
+		s.SocialAccountID = a.ID
+	}))
+	claim := client.Create(factories.Claim.State(func(_ *factory.Faker, cl *models.Claim) {
+		cl.UserID = creator.ID
+		cl.CampaignID = c.ID
+		cl.SubmissionID = s.ID
+		cl.EvidenceID = e.ID
+	}))
+	if err := actions.CampaignStatus(client.Context(), &brand, c.ID, "closed", ""); err == nil {
+		t.Fatal("pending claims must prevent refunds")
+	}
+	client.AssertDatabaseHas("campaigns", db.Values{"id": c.ID, "status": "paused"})
+	client.AssertDatabaseHas("users", db.Values{"id": brand.ID, "balance": 0})
+	if err := actions.ReviewClaim(client.Context(), &admin, claim.ID, 20000, true, ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := actions.CampaignStatus(client.Context(), &brand, c.ID, "closed", ""); err != nil {
+		t.Fatal(err)
+	}
+	client.AssertDatabaseHas("users", db.Values{"id": creator.ID, "balance": 100000})
+	client.AssertDatabaseHas("users", db.Values{"id": brand.ID, "balance": 400000})
+	if err := actions.CampaignStatus(client.Context(), &brand, c.ID, "closed", ""); err == nil {
+		t.Fatal("campaign cannot refund twice")
+	}
+	client.AssertDatabaseHas("users", db.Values{"id": brand.ID, "balance": 400000})
+}

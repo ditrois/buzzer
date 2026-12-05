@@ -73,6 +73,15 @@ func CampaignStatus(ctx context.Context, actor *models.User, id int64, next, not
 		if !allowed {
 			return Invalid("Perubahan status kampanye tidak tersedia.")
 		}
+		if next == "closed" {
+			pending, err := model.Query[models.Claim]().WhereEq("campaign_id", id).WhereEq("status", "pending").Limit(1).Get(ctx)
+			if err != nil {
+				return err
+			}
+			if len(pending) > 0 {
+				return Invalid("Jeda kampanye dan tunggu admin menyelesaikan klaim pending sebelum menutup dan mengembalikan sisa anggaran.")
+			}
+		}
 		if (next == "rejected") && note == "" {
 			return Invalid("Tulis alasan penolakan.")
 		}
@@ -87,9 +96,7 @@ func CampaignStatus(ctx context.Context, actor *models.User, id int64, next, not
 			if err := entry(ctx, c.BrandID, refund, fmt.Sprintf("campaign:%d:refund", id), "Pengembalian sisa anggaran: "+c.Title); err != nil {
 				return err
 			}
-			if _, err := db.Exec(ctx, "update claims set status = 'rejected', note = 'Kampanye ditutup; klaim belum disetujui.' where campaign_id = ? and status = 'pending'", id); err != nil {
-				return err
-			}
+
 		}
 		return Audit(ctx, actor.ID, "campaign."+next, fmt.Sprint(id))
 	})

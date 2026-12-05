@@ -207,7 +207,8 @@ export default function Show({
                                         <input type="hidden" name="status" value="closed" />
                                         <label className="checkbox">
                                             <input type="checkbox" required />
-                                            Saya memahami klaim pending akan ditolak.
+                                            Saya memahami kampanye akan ditutup dan sisa anggaran dikembalikan setelah
+                                            seluruh klaim selesai.
                                         </label>
                                     </ActionForm>
                                 </>

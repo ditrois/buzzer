@@ -80,7 +80,7 @@ Hapus dua variabel bootstrap sesudahnya. Perintah menolak mengganti akun yang su
 3. Admin memeriksa username, kesesuaian konten, hak materi, disclosure, periode kampanye, dan keaslian analitik. Masukkan **total views yang terverifikasi**, tidak boleh melebihi klaim pengguna.
 4. Views bot, views yang dibeli, bukti tidak sesuai, atau konten yang tidak memenuhi brief ditolak dengan catatan. Sistem tidak mendeteksi fraud secara otomatis; ketepatan review tetap tanggung jawab admin.
 5. Klaim lanjutan untuk video yang sama memakai total views terbaru. Hanya selisih pendapatan yang dibayar; satu video hanya boleh memiliki satu klaim pending.
-6. Tanggal akhir memakai **WITA (UTC+8)**. Kampanye yang dijeda tidak menerima klaim baru, tetapi klaim pending dapat direview. Penutupan kampanye menolak klaim pending dan mengembalikan sisa anggaran.
+6. Tanggal akhir memakai **WITA (UTC+8)**. Kampanye yang dijeda tidak menerima klaim baru, tetapi klaim pending dapat direview. Penutupan kampanye diblokir selama masih ada klaim pending; jeda kampanye, tuntaskan review, lalu tutup untuk mengembalikan sisa anggaran.
 
 ### 3. Penarikan
 
