@@ -38,6 +38,7 @@ func Options() laravel.Options {
 			})
 		},
 		Views: resources.Views,
+		Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
 
 		Drivers:    []db.Driver{sqlite.Driver},
 		Migrations: migrations.All,
@@ -56,6 +57,8 @@ func Options() laravel.Options {
 func share(r *web.Request) (inertia.Props, error) {
 	return inertia.Props{
 		"name":   config.From(r).App.Name,
+		"auth":   models.CurrentUser(r),
+		"demo":   services.From(r).Demo,
 		"status": r.Session().Get("status"),
 	}, nil
 }
