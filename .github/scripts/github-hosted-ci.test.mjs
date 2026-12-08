@@ -14,8 +14,13 @@ test('runner migration retains application checks and read-only checkout', () =>
     assert.match(source, /permissions:\n    contents: read/);
     assert.match(source, /persist-credentials: false/);
     for (const command of [
-        'npm ci', 'npm run types:check', 'npm run check', 'npm run build',
-        'go test -race ./...', 'go vet ./...', 'go build -o app .',
+        'npm ci',
+        'npm run types:check',
+        'npm run check',
+        'npm run build',
+        'go test -race ./...',
+        'go vet ./...',
+        'go build -o app .',
     ]) {
         assert.ok(source.includes(command), command);
     }
