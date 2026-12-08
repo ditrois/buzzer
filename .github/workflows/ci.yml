@@ -5,7 +5,7 @@ permissions:
 jobs:
     checks:
         # Full VM for cold Go + frontend builds; slim hit its cap in run 47826586315.
-        runs-on: ${{ github.repository == 'ditrois/buzzer' && github.event.repository.private == true && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR') || github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) && 'ditrois-ci-ovh' || 'ubuntu-latest' }}
+        runs-on: ${{ github.repository == 'ditrois/buzzer' && github.event.repository.private == true && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.actor == 'nyomanjyotisa' || github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR') || github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) && 'ditrois-ci-ovh' || 'ubuntu-latest' }}
         timeout-minutes: 30
         steps:
             - uses: actions/checkout@v4
