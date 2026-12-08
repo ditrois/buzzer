@@ -1,0 +1,11 @@
+{
+  "repository": "ditrois/buzzer",
+  "branch": "main",
+  "jobs": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "job": "checks",
+      "runner": "ditrois-ci-ovh"
+    }
+  ]
+}
